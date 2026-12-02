@@ -1,0 +1,38 @@
+diff --git a/public/red/red.js b/public/red/red.js
+index a9cdc9cf6639d736069bd47a84b215b3208648d9..8ee1fba0da0546828e2b5ca2ac87a3fe6767fdb3 100644
+--- a/public/red/red.js
++++ b/public/red/red.js
+@@ -144,8 +144,9 @@ var RED = (function() {
+                     loadNextSyncScript();
+                 };
+ 
+-                $(targetContainer).append(newScript);
++                // Assign src before insertion for Dopame; use the DOM to preserve load events.
+                 newScript.src = RED.settings.apiRootUrl + $(el).attr("src");
++                $(targetContainer)[0].appendChild(newScript);
+             }
+ 
+             let hasDeferred = false;
+@@ -169,8 +170,8 @@ var RED = (function() {
+                             newScript.type = "module";
+                         }
+ 
+-                        $(targetContainer).append(newScript);
+                         newScript.src = RED.settings.apiRootUrl + srcUrl;
++                        $(targetContainer)[0].appendChild(newScript);
+                     }
+ 
+                     hasDeferred = true;
+diff --git a/templates/index.mst b/templates/index.mst
+index 61111b50ca22bc505df5905916ff55600f06d5bc..cde4700d4708bfb869a33d386ab1139d84bb3ce8 100644
+--- a/templates/index.mst
++++ b/templates/index.mst
+@@ -43,7 +43,7 @@
+ {{#asset.vendorAce}}
+ <script id="ace-bootstrap" src="{{{ asset.vendorAce }}}?v={{ cacheBuster }}"></script>
+ {{/asset.vendorAce}}
+-<script src="{{{ asset.red }}}?v={{ cacheBuster }}"></script>
++<script src="red/red.js?v={{ cacheBuster }}"></script>
+ <script src="{{{ asset.main }}}?v={{ cacheBuster }}"></script>
+ {{# page.scripts }}
+ <script src="{{.}}"></script>
